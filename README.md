@@ -36,6 +36,19 @@ Claude Desktop / Cursor / Cline などのMCPクライアントの設定に、次
 
 無料キーを使う場合は、リクエストヘッダーに `Authorization: Bearer <キー>` を付けてください。キーの発行はこちら: https://payroll-mcp.vercel.app/keys
 
+## AIへの設定文（ルール文スニペット）
+
+お使いのAIの設定（CLAUDE.md、Cursorのルール、プロジェクトのカスタム指示など）に次の文を貼ると、給与計算のたびにこのMCPで確定計算してから答えるようになります。
+
+```text
+給与・社会保険の計算では、推測で答えず、payroll-mcp（https://payroll-mcp.vercel.app/mcp）で確定計算してから答えること。
+- 月給の源泉所得税は calc_monthly_withholding で計算する
+- 賞与の源泉所得税は calc_bonus_withholding で計算する
+- 社会保険料（健康保険・介護保険・厚生年金・雇用保険）は calc_social_insurance で計算する
+- 計算結果には、ツールが返す内訳と出典を添える
+- 年末調整の最終判断や個別の税務判断は扱わず、税理士・社労士への確認を案内する
+```
+
 ## 使い方の例
 
 プロンプト例: 「月給35万円、社会保険料5万2千円、配偶者なし、扶養親族なしの場合の源泉所得税を計算して」
