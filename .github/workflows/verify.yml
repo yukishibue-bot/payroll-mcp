@@ -1,0 +1,22 @@
+name: verify
+
+on:
+  schedule:
+    # 毎日 05:17 JST（20:17 UTC）
+    - cron: "17 20 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/verify-production.mjs"
+      - ".github/workflows/verify.yml"
+
+jobs:
+  verify-production:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Verify production calculations against known answers
+        run: node scripts/verify-production.mjs

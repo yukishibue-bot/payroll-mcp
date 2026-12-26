@@ -1,5 +1,7 @@
 # payroll-mcp（給与・社会保険の確定計算）
 
+[![verify](https://github.com/yukishibue-bot/payroll-mcp/actions/workflows/verify.yml/badge.svg)](https://github.com/yukishibue-bot/payroll-mcp/actions/workflows/verify.yml)
+
 Glama掲載: [https://glama.ai/mcp/connectors/io.github.yukishibue-bot/payroll-mcp](https://glama.ai/mcp/connectors/io.github.yukishibue-bot/payroll-mcp)（ブラウザ上のInspectorでそのまま試せます）
 
 AIに給与計算を任せると、源泉所得税や社会保険料を間違えることがあります。payroll-mcp は、国税庁の例題と社会保険額で一致を確かめた方式で、日本の給与の控除額を確定計算して返します。キーなしで1日10回まで、GitHubログインで無料キーを取ると月100回まで使えます。
