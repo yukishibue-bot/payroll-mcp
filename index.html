@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>給与・社保計算MCP｜源泉徴収と社会保険料を、公式の計算方法そのままで</title>
+<meta name="description" content="月給の源泉徴収税、賞与の源泉徴収税、社会保険料の本人・会社負担を、国税庁の電算機計算の特例と協会けんぽ東京の公表料率で計算するMCPサーバー。計算の内訳と根拠をあわせて返します。">
+<style>
+  :root { --ink:#1a1d21; --sub:#5a6068; --line:#e3e6ea; --accent:#8a5a00; --bg:#ffffff; --panel:#f6f8fa; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; color:var(--ink); background:var(--bg); line-height:1.75; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 56px 0 8px; }
+  .badge { display:inline-block; font-size:12px; letter-spacing:.08em; color:var(--accent); border:1px solid var(--accent); border-radius:999px; padding:2px 12px; margin-bottom:18px; }
+  h1 { font-size: 32px; line-height:1.4; margin: 0 0 14px; }
+  .lead { font-size: 16px; color: var(--sub); margin: 0 0 8px; }
+  .status { font-size: 13px; color: var(--sub); }
+  section { padding: 34px 0 6px; }
+  h2 { font-size: 20px; margin: 0 0 14px; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 18px; background: var(--panel); }
+  .card h3 { margin: 0 0 6px; font-size: 15px; }
+  .card p { margin: 0; font-size: 14px; color: var(--sub); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); white-space: nowrap; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; background: var(--panel); padding: 1px 6px; border-radius: 4px; }
+  pre { background: #11151a; color: #e8edf2; border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
+  pre code { background: transparent; color: inherit; padding: 0; }
+  ol.steps { padding-left: 20px; margin: 8px 0; }
+  ol.steps li { margin-bottom: 6px; }
+  .plan { border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  .plan strong { font-size: 18px; }
+  footer { margin-top: 48px; padding: 24px 0 40px; border-top: 1px solid var(--line); font-size: 13px; color: var(--sub); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">MCP サーバー</span>
+    <h1>給与計算の「その数字、本当に合ってる？」に、<br>公式の計算方法で答える。</h1>
+    <p class="lead">給与・社保計算MCPは、月給と賞与の源泉徴収税、社会保険料の本人・会社負担を計算するMCPサーバーです。使うのは国税庁の税額表（電算機計算の特例）と、協会けんぽ東京ほかの公表料率だけ。答えには計算の内訳と根拠が付きます。</p>
+    <p class="status">現在の状態: 公開中です。</p>
+  </header>
+
+  <section>
+    <h2>計算できること</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>月給の源泉徴収税</h3>
+        <p>令和8年分・甲欄。国税庁の電算機計算の特例で、給与所得控除・配偶者（特別）控除・扶養控除・基礎控除の内訳つきで計算します。</p>
+      </div>
+      <div class="card">
+        <h3>賞与の源泉徴収税</h3>
+        <p>令和8年分の算出率の表で計算します。前月給与がないなど、表が使えない場合は、理由を示して月額表での計算を案内します。</p>
+      </div>
+      <div class="card">
+        <h3>社会保険料（本人・会社）</h3>
+        <p>協会けんぽ東京の健康・介護、厚生年金、雇用保険、子ども・子育て拠出金。年度ごとの料率改定（3月・4月）にも対応します。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>ツール（3つ）</h2>
+    <table>
+      <tr><th>calc_monthly_withholding</th><td>給与額・社会保険料等・配偶者と親族の数から、月の源泉徴収税額と内訳を返します。</td></tr>
+      <tr><th>calc_bonus_withholding</th><td>賞与額と前月の給与等から、賞与の源泉徴収税額と使った率を返します。</td></tr>
+      <tr><th>calc_social_insurance</th><td>標準報酬月額・賃金総額・対象年月・年齢区分から、保険料の本人負担と会社負担を返します。</td></tr>
+    </table>
+    <p>対応する対象年月は2025年3月分〜2027年3月分です。子ども・子育て支援金（令和8年4月分から）は、労使の負担割合を確認中のため計算に含めていません。</p>
+  </section>
+
+  <section>
+    <h2>AIへの組み込み方</h2>
+    <p>MCP（Model Context Protocol）に対応したAIクライアントから、リモートサーバーとして接続します。</p>
+    <ol class="steps">
+      <li>お使いのAIクライアントの「リモートMCPサーバーを追加」を開く</li>
+      <li>下記のURLを登録する</li>
+      <li>あとは普通に頼むだけです（例: 「月給35万円、社会保険料5万円、扶養2人の源泉徴収税を計算して」）</li>
+    </ol>
+    <pre><code>https://payroll-mcp.vercel.app/mcp</code></pre>
+    <pre><code>{
+  "mcpServers": {
+    "payroll": {
+      "url": "https://payroll-mcp.vercel.app/mcp"
+    }
+  }
+}</code></pre>
+  </section>
+
+  <section>
+    <h2>無料枠</h2>
+    <div class="plan">
+      <p style="margin:0">キーなしで1日10回まで、<a href="https://payroll-mcp.vercel.app/keys">GitHubログインで無料キーを発行</a>すると<strong>月100回まで無料</strong>で使えます。それを超える利用向けの有料枠は、内容が決まり次第このページで案内します。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>問い合わせ</h2>
+    <p>導入の相談、その他のお問い合わせはメールで受け付けています。<br>
+    <a href="mailto:info@larcofoodies.com?subject=%E7%B5%A6%E4%B8%8E%E3%83%BB%E7%A4%BE%E4%BF%9D%E8%A8%88%E7%AE%97MCP%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">info@larcofoodies.com</a></p>
+  </section>
+
+  <section>
+    <h2>関連ツール</h2>
+    <p>取引先の確認から給与計算、補助金の締切まで、Studio Novaの3つのMCPサーバーがつながります。<br>
+    <a href="https://houjin-fact-mcp.vercel.app/">houjin-fact-mcp（取引先の確認）</a> ／ <a href="https://subsidy-mcp.vercel.app/">subsidy-mcp（補助金の締切）</a></p>
+  </section>
+
+  <footer>
+    運営: Studio Nova<br>
+    本サービスの計算は、国税庁・協会けんぽ・日本年金機構・厚生労働省の公表資料に基づきます。個別の税務・労務の判断は、税理士・社会保険労務士などの専門家にご確認ください。
+  </footer>
+</div>
+</body>
+</html>

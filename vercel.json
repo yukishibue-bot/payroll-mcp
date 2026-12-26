@@ -1,0 +1,1 @@
+{"rewrites":[{"destination":"/api/mcp","source":"/mcp"},{"destination":"/api/keys?step=page","source":"/keys"},{"destination":"/api/keys?step=start","source":"/keys/start"},{"destination":"/api/keys?step=callback","source":"/keys/callback"}]}

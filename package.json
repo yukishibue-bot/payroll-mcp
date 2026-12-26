@@ -1,0 +1,1 @@
+{"description":"給与・社会保険の確定計算MCP（国税庁の電算機計算の特例＋協会けんぽ東京の料率）","name":"payroll-mcp","private":true,"scripts":{"test":"node test/local.test.mjs"},"type":"module","version":"0.1.0"}
