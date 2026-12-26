@@ -73,6 +73,40 @@
   </section>
 
   <section>
+    <h2>ブラウザで試す</h2>
+    <p>登録なしで、このページから計算を試せます（試用は1日あたりの回数に上限があります）。</p>
+    <form id="ex-form">
+      <label>月の給与額（円） <input type="number" id="ex-salary" value="350000" min="0" required></label><br>
+      <label>社会保険料等（円） <input type="number" id="ex-ins" value="52000" min="0" required></label><br>
+      <label>配偶者 <select id="ex-spouse"><option value="false">なし</option><option value="true">あり</option></select></label>
+      <label>扶養親族の数 <input type="number" id="ex-rel" value="0" min="0" max="20"></label><br>
+      <button type="submit">源泉徴収税を計算する</button>
+    </form>
+    <pre id="ex-out" style="white-space:pre-wrap"></pre>
+    <script>
+      document.getElementById('ex-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const out = document.getElementById('ex-out');
+        out.textContent = '計算中…';
+        const args = {
+          salary: Number(document.getElementById('ex-salary').value),
+          social_insurance: Number(document.getElementById('ex-ins').value),
+          has_spouse: document.getElementById('ex-spouse').value === 'true',
+          relatives: Number(document.getElementById('ex-rel').value)
+        };
+        try {
+          const r = await fetch('/api/explore', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tool: 'calc_monthly_withholding', arguments: args }) });
+          const data = await r.json();
+          const item = data && data.result && data.result.content && data.result.content[0];
+          out.textContent = item ? item.text : JSON.stringify(data);
+        } catch (err) {
+          out.textContent = '接続できませんでした。時間をおいてお試しください。';
+        }
+      });
+    </script>
+  </section>
+
+  <section>
     <h2>AIへの組み込み方</h2>
     <p>MCP（Model Context Protocol）に対応したAIクライアントから、リモートサーバーとして接続します。</p>
     <ol class="steps">
