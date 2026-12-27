@@ -83,6 +83,7 @@ export default async function handler(req, res) {
     if (!code || !state || state !== saved) {
       return sendHtml(res, page("確認できませんでした", "<h1>確認できませんでした</h1><p>もう一度、発行ページからやり直してください。</p>"), 400);
     }
+    let step2 = "token";
     try {
       const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
         method: "POST",
@@ -90,12 +91,14 @@ export default async function handler(req, res) {
         body: JSON.stringify({ client_id: CLIENT_ID, client_secret: CLIENT_SECRET, code, redirect_uri: CALLBACK }),
       });
       const tokenJson = await tokenRes.json();
-      if (!tokenJson.access_token) throw new Error("no access token");
+      if (!tokenJson.access_token) throw new Error(`no access token: ${tokenJson.error || ""} ${tokenJson.error_description || ""}`.trim());
+      step2 = "user";
       const userRes = await fetch("https://api.github.com/user", {
         headers: { authorization: `Bearer ${tokenJson.access_token}`, "user-agent": "studio-nova-mcp-keys" },
       });
       const user = await userRes.json();
-      if (!user.id) throw new Error("no user id");
+      if (!user.id) throw new Error(`no user id: status ${userRes.status}`);
+      step2 = "issue";
       const rawKey = await issueKey(user.id, user.login || "");
       return sendHtml(res, page("キーを発行しました", `
         <h1>キーを発行しました</h1>
@@ -106,6 +109,7 @@ export default async function handler(req, res) {
         </div>
         <p><small>提供: Studio Nova</small></p>`));
     } catch (e) {
+      console.error(`keys callback failed at ${step2}: ${e && e.message ? e.message : e}`);
       return sendHtml(res, page("発行できませんでした", `<h1>発行できませんでした</h1><p>時間をおいて、もう一度お試しください。</p>`), 500);
     }
   }
