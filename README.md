@@ -73,3 +73,7 @@ Claude Desktop / Cursor / Cline などのMCPクライアントの設定に、次
 ```bash
 npm test   # ローカルテスト（設例の検算を含みます）
 ```
+
+## ライセンス
+
+MIT License（[LICENSE](LICENSE) 参照）
